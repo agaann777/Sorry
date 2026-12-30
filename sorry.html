@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surat for my ex bbf</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;700&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b2733">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  body {
+    flex-direction: column; gap: 24px; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: #2f4858; font-family: 'Kalam', cursive; padding: 20px; box-sizing: border-box;
+  }
+  button { font: inherit; cursor: pointer; }
+  #amplop {
+    width: min(320px, 100%); aspect-ratio: 3/2; border: 0; color: #2f4858; font-size: 1.1rem;
+    background: linear-gradient(160deg, transparent 49.5%, #d9b98c 50%) left/50% 60% no-repeat,
+                linear-gradient(200deg, transparent 49.5%, #d9b98c 50%) right/50% 60% no-repeat,
+                #e8cfa6;
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 24px;
+  }
+  #surat {
+    display: none; max-width: 480px; color: #24303a; line-height: 32px; padding: 32px 24px;
+    background: repeating-linear-gradient(#fffdf7 0 31px, #c9d8e6 31px 32px);
+  }
+  #surat p { margin: 0 0 32px; }
+  #surat button { background: none; border: 0; text-decoration: underline; color: #2f4858; padding: 0; }
+</style>
+</head>
+<body>
+
+<button id="amplop">Ketuk untuk membuka surat</button>
+
+<article id="surat">
+  <p>hai, its me 'paduka' </p>
+  <p>aku tahu empat tahun itu bukan waktu yang sebentar. Tapi dari empat tahun itu aku belajar bahwa jangan menjadikan lawan jenis sebagai orang kepercayaan, apalagi kalau orang itu bingung dengan semuanya.</p>
+  <p>Lucu yah? gua yang dulu selalu memblokir seseorang yang membuat lu menjauh dari gua, sekarang malah gua yang dibuat menjauh dari lu sama orang lain(Alan).</p>
+  <p>sometimes you just need time and you will understand everything</p>
+  <p>Aku menulis ini bukan untuk mencari siapa yang salah. Kalau aku pernah menyakitimu, aku minta maaf. Dan untuk hal yang menyakitiku, aku sedang belajar memaafkan.</p>
+  <p>Terima kasih sudah pernah ada.</p>
+  <p>it's okay to lose people, but never lose yourself for people</p>
+  <p>Dari aku,<br>yang pernah jadi sahabatmu</p>
+  <button id="tutup">Lipat suratnya</button>
+</article>
+
+<audio id="lagu" src="lagu.mp3" loop preload="auto"></audio>
+
+<script>
+  // Pakai lagu.mp3 jika ada; kalau tidak ada, mainkan melodi buatan sendiri
+  const lagu = document.getElementById('lagu');
+  let ctx, timer, main = false;
+  function melodi() {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+    const nada = [262,330,392,523, 220,262,330,440, 175,220,262,349, 196,247,294,392];
+    let i = 0;
+    clearInterval(timer);
+    timer = setInterval(() => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+      o.frequency.value = nada[i++ % nada.length];
+      g.gain.setValueAtTime(0.15, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.5);
+      o.connect(g).connect(ctx.destination);
+      o.start(t); o.stop(t + 1.5);
+    }, 450);
+  }
+  function putar() {
+    if (main && (!lagu.paused || ctx)) return;
+    main = true;
+    lagu.play().catch(e => {
+      // NotAllowedError: diblokir browser, tunggu sentuhan pertama
+      if (e.name === 'NotAllowedError') main = false;
+      else if (navigator.userActivation?.hasBeenActive ?? true) melodi();
+      else main = false;
+    });
+  }
+  const amplop = document.getElementById('amplop');
+  const surat = document.getElementById('surat');
+  function buka(ya) {
+    surat.style.display = ya ? 'block' : 'none';
+    amplop.style.display = ya ? 'none' : 'flex';
+    if (ya) putar();
+  }
+  amplop.onclick = () => buka(true);
+  document.getElementById('tutup').onclick = () => buka(false);
+  putar(); // coba putar saat web dibuka
+  document.addEventListener('click', () => putar());
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
